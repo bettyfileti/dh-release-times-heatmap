@@ -170,7 +170,6 @@ function renderData(rawData) {
         if (i === todayRowIdx) {
             summary.append('span')
                 .attr('class', 'day-meta')
-                .text(`Now: ${formatShiftedMinutes(nowShiftedMins)}`);
         }
 
         const meta = summary.append('span').attr('class', 'day-meta');
