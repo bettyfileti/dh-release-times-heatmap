@@ -57,6 +57,12 @@ function renderData(rawData) {
         todayRowIdx = (todayRowIdx + 6) % 7; // Roll back 1 night if it's AM
     }
 
+    // Convert current time to shifted minutes (0..1439)
+    const nowMins = now.getHours() * 60 + now.getMinutes();
+    const nowShiftedMins = nowMins < SHIFT_HOUR * 60
+        ? nowMins + (24 - SHIFT_HOUR) * 60
+        : nowMins - SHIFT_HOUR * 60;
+
     function parseTimeToMinutes(timeStr) {
         const parts = timeStr.trim().split(" ");
         if (parts.length < 2) return null;
@@ -149,13 +155,27 @@ function renderData(rawData) {
 
         // Header / summary row (always visible)
         const summary = card.append('summary').attr('class', 'day-summary');
-        summary.append('span').attr('class', 'day-label').text(label);
+
+        // Left side: day label + release count
+        const left = summary.append('span').attr('class', 'day-label-group');
+        left.append('span').attr('class', 'day-label').text(label);
+
+        if (pts.length > 0) {
+            left.append('span').attr('class', 'day-count').text(`\u00A0 |\u00A0 ${totalReleases} releases logged`);
+        } else {
+            left.append('span').attr('class', 'day-count').text('· No data yet');
+        }
+
+        // Right side: current time on active day only
+        if (i === todayRowIdx) {
+            summary.append('span')
+                .attr('class', 'day-meta')
+                .text(`Now: ${formatShiftedMinutes(nowShiftedMins)}`);
+        }
 
         const meta = summary.append('span').attr('class', 'day-meta');
-        if (pts.length > 0) {
-            meta.text(`${formatShiftedMinutes(minT)} – ${formatShiftedMinutes(maxT)} · ${totalReleases} releases`);
-        } else {
-            meta.text('No data yet');
+        if (i === todayRowIdx) {
+            meta.text(`${formatShiftedMinutes(nowShiftedMins)}`);
         }
 
         // Collapsible chart body
@@ -195,6 +215,15 @@ function renderData(rawData) {
             .attr('x1', x(720)).attr('x2', x(720))
             .attr('y1', 0).attr('y2', barHeight);
 
+        // Current time indicator (only on today's active night card)
+        if (i === todayRowIdx) {
+            svg.append('circle')
+                .attr('class', 'now-dot')
+                .attr('cx', x(nowShiftedMins))
+                .attr('cy', barHeight / 2)
+                .attr('r', 5);
+        }
+
         // Actual release tick marks
         svg.selectAll('.actual-tick')
             .data(pts)
@@ -208,16 +237,6 @@ function renderData(rawData) {
             .attr('stroke-opacity', 0.7)
             .attr('stroke-width', 1.5);
 
-        // Earliest & latest ever dots
-        if (pts.length > 0) {
-            [minT, maxT].forEach(val => {
-                svg.append('circle')
-                    .attr('class', 'bound-dot')
-                    .attr('cx', x(val))
-                    .attr('cy', barHeight / 2)
-                    .attr('r', 4);
-            });
-        }
 
         // Clean compact x-axis (every 4 hours so labels never overlap on mobile)
         const xAxis = d3.axisBottom(x)

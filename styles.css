@@ -78,12 +78,6 @@ body {
     stroke-width: 1.5;
 }
 
-.bound-dot {
-    fill: #f8fafc;
-    stroke: #0f172a;
-    stroke-width: 1.2;
-}
-
 .axis text {
     fill: #94a3b8;
     font-size: 11px;
@@ -106,4 +100,22 @@ body {
     opacity: 0;
     transition: opacity 0.1s;
     z-index: 10;
+}
+
+.now-dot {
+    fill: #ffffff;
+    stroke: #0f172a;
+    stroke-width: 1.5;
+}
+
+.day-label-group {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.day-count {
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: 400;
 }
